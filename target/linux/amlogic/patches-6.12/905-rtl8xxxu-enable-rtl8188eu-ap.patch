@@ -22,6 +22,7 @@ index fea5aec..0c3ab32 100644
  	.init_reg_pkt_life_time = 1,
  	.gen2_thermal_meter = 1,
  	.hw_feature_report = 0,
++	.needs_full_init = 1,
 +	.supports_ap = 1,
 +	.max_macid_num = 32,
  	.max_sec_cam_num = 32,
