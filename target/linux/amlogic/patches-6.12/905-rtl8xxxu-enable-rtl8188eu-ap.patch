@@ -1,0 +1,24 @@
+From 6c83b9167f62d6a1c4a98d4c3e1e2c52e5f6d7a8 Mon Sep 17 00:00:00 2001
+From: OneCloud OpenWrt Build <noreply@example.invalid>
+Subject: [PATCH] rtl8xxxu: enable experimental AP capability for RTL8188EU
+
+Advertise the rtl8xxxu AP-mode code path for RTL8188EU and initialize
+the chip using the full-init path. The resulting AP capability must be
+validated on the actual 0bda:8179 adapter after flashing.
+
+---
+ drivers/net/wireless/realtek/rtl8xxxu/8188e.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/drivers/net/wireless/realtek/rtl8xxxu/8188e.c b/drivers/net/wireless/realtek/rtl8xxxu/8188e.c
+--- a/drivers/net/wireless/realtek/rtl8xxxu/8188e.c
++++ b/drivers/net/wireless/realtek/rtl8xxxu/8188e.c
+@@ -1867,3 +1867,6 @@ struct rtl8xxxu_fileops rtl8188eu_fops = {
+ 	.init_reg_pkt_life_time = 1,
+ 	.gen2_thermal_meter = 1,
++	.needs_full_init = 1,
++	.supports_ap = 1,
++	.max_macid_num = 32,
+ 	.max_sec_cam_num = 32,
+--
+2.43.0
