@@ -1,0 +1,31 @@
+From 0a3cdd4c6cc416804e49c935516a22e854a87483 Mon Sep 17 00:00:00 2001
+From: Shreyansh Khajanchi <hi@shreyan.sh>
+Date: Fri, 30 Oct 2026 12:34:44 +0530
+Subject: [PATCH] wifi: rtl8xxxu: Enable AP mode for RTL8188EU
+
+The RTL8188EU shares the AP mode implementation in core.c with the
+other chips supported by this driver. Advertise AP support and set
+the maximum MAC ID count so AP station limits are initialized.
+
+Tested by the patch author with RTL8188EUS (0bda:8179) on Linux 6.12:
+hostapd served a 2.4 GHz WPA2 network and clients passed traffic.
+
+---
+ drivers/net/wireless/realtek/rtl8xxxu/8188e.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/net/wireless/realtek/rtl8xxxu/8188e.c b/drivers/net/wireless/realtek/rtl8xxxu/8188e.c
+index fea5aec..0c3ab32 100644
+--- a/drivers/net/wireless/realtek/rtl8xxxu/8188e.c
++++ b/drivers/net/wireless/realtek/rtl8xxxu/8188e.c
+@@ -1867,6 +1867,8 @@ struct rtl8xxxu_fileops rtl8188eu_fops = {
+ 	.init_reg_pkt_life_time = 1,
+ 	.gen2_thermal_meter = 1,
+ 	.hw_feature_report = 0,
++	.supports_ap = 1,
++	.max_macid_num = 32,
+ 	.max_sec_cam_num = 32,
+ 	.adda_1t_init = 0x0b1b25a0,
+ 	.adda_1t_path_on = 0x0bdb25a0,
+--
+2.56.0
