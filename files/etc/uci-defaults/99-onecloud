@@ -26,22 +26,8 @@ uci -q commit luci
 
 /etc/init.d/irqbalance enable 2>/dev/null
 
-# The OneCloud has a single 100 Mbit port, so WAN has to come from a USB
-# NIC or a tethered phone. Pre-create it on eth1; if nothing is plugged in
-# the interface simply stays down and the LAN keeps working.
-if ! uci -q get network.wan >/dev/null; then
-	uci -q set network.wan=interface
-	uci -q set network.wan.proto='dhcp'
-	uci -q set network.wan.device='eth1'
-	uci -q set network.wan.metric='10'
-	uci -q set network.wan6=interface
-	uci -q set network.wan6.proto='dhcpv6'
-	uci -q set network.wan6.device='eth1'
-	uci -q set network.wan6.reqaddress='try'
-	uci -q set network.wan6.reqprefix='auto'
-	uci -q set network.wan6.metric='10'
-	uci -q commit network
-fi
+# Network interfaces are assigned by target/linux/amlogic/base-files/etc/board.d/02_network:
+# onboard eth0 = WAN; CoreChips 0fe6:9900 cdc_ether (eth1) = LAN.
 
 # Flow offloading is deliberately left off. Software offload moves
 # established flows into a flowtable that bypasses the netfilter path,
