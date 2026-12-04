@@ -79,6 +79,18 @@ onecloud-install-emmc
 
 Docker 数据默认放在根分区，升级时会被覆盖。经常用 Docker 的话建议插一个 U 盘或硬盘，在 LuCI 的 Docker 设置里把数据目录指到挂载点上。
 
+## OneCloud USB network hardware profile
+
+This build profile is for the following confirmed hardware only:
+
+- Main Wi-Fi adapter: Realtek RTL8188EU/EUS, USB ID `0bda:8179`; include `rtl8xxxu`, `rtl8188eu-firmware`, and the RTL8188EU AP-mode kernel patch.
+- Backup Wi-Fi adapter: legacy RTL8822BU; retain `rtw88-8822bu` and its RTL8822B firmware package. It is not the primary AP.
+- Wired LAN adapter: CoreChips USB 2.0 10/100 Ethernet, USB ID `0fe6:9900`; include `usbnet` and `cdc_ether`.
+- WAN: OneCloud onboard Ethernet (`eth0`).
+- LAN: CoreChips USB Ethernet (`eth1`).
+
+Do not add unrelated USB Ethernet hardware to this OneCloud profile. The intended network path is onboard WAN -> OneCloud routing/proxy -> USB Wi-Fi AP and CoreChips USB Ethernet LAN.
+
 ## 已知限制
 
 - S805 是 32 位 ARM。Docker 只能跑 `linux/arm/v7` 的镜像，很多只发 `arm64` 的镜像用不了，这是 CPU 决定的。
