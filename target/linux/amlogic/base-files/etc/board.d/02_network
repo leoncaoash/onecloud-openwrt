@@ -7,7 +7,9 @@ board_config_update
 
 case "$(board_name)" in
 thunder,onecloud)
-	ucidef_set_interface_lan "eth0"
+	# Fixed OneCloud topology: onboard Ethernet is WAN; CoreChips USB CDC Ethernet is LAN.
+	ucidef_set_interface_wan "eth0"
+	ucidef_set_interface_lan "eth1"
 
 	# The SoC has no MAC in OTP, so derive a stable locally-administered
 	# one from the eMMC CID instead of getting a random MAC every boot.
@@ -19,7 +21,7 @@ thunder,onecloud)
 
 	if [ -n "$cid" ]; then
 		mac="02:$(echo "$cid" | cut -c3-12 | sed 's/\(..\)/\1:/g; s/:$//')"
-		ucidef_set_interface_macaddr "lan" "$mac"
+		ucidef_set_interface_macaddr "wan" "$mac"
 	fi
 	;;
 esac
