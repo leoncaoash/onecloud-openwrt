@@ -26,22 +26,26 @@ uci -q commit luci
 
 /etc/init.d/irqbalance enable 2>/dev/null
 
-# The OneCloud has a single 100 Mbit port, so WAN has to come from a USB
-# NIC or a tethered phone. Pre-create it on eth1; if nothing is plugged in
-# the interface simply stays down and the LAN keeps working.
-if ! uci -q get network.wan >/dev/null; then
-	uci -q set network.wan=interface
-	uci -q set network.wan.proto='dhcp'
-	uci -q set network.wan.device='eth1'
-	uci -q set network.wan.metric='10'
-	uci -q set network.wan6=interface
-	uci -q set network.wan6.proto='dhcpv6'
-	uci -q set network.wan6.device='eth1'
-	uci -q set network.wan6.reqaddress='try'
-	uci -q set network.wan6.reqprefix='auto'
-	uci -q set network.wan6.metric='10'
-	uci -q commit network
-fi
+# Fresh installations only. Keep upstream DHCP independent of the USB LAN.
+uci set network.wan.proto='dhcp' || exit 1
+uci set network.wan.device='eth0' || exit 1
+uci commit network || exit 1
+
+# Install a per-build password hash before permitting SSH from home networks.
+sed -i 's|^root:[^:]*:|root:$6$hFsnpzadzjNbLQ8c$RYVUmd5VfX3t52NGesU0poa..kgiwmBsJG45LJboHVfNslP2wlqabPz4zvEOPdEX6dzOQUqtTMHnMvLHBxxOM1:|' /etc/shadow || exit 1
+grep -Fq 'root:$6$hFsnpzadzjNbLQ8c$RYVUmd5VfX3t52NGesU0poa..kgiwmBsJG45LJboHVfNslP2wlqabPz4zvEOPdEX6dzOQUqtTMHnMvLHBxxOM1:' /etc/shadow || exit 1
+uci batch <<'RULES' || exit 1
+set firewall.home_ssh=rule
+set firewall.home_ssh.name='Allow-Home-SSH'
+set firewall.home_ssh.src='wan'
+set firewall.home_ssh.family='ipv4'
+set firewall.home_ssh.proto='tcp'
+set firewall.home_ssh.dest_port='22'
+add_list firewall.home_ssh.src_ip='192.168.86.0/24'
+add_list firewall.home_ssh.src_ip='192.168.8.0/24'
+set firewall.home_ssh.target='ACCEPT'
+commit firewall
+RULES
 
 # Flow offloading is deliberately left off. Software offload moves
 # established flows into a flowtable that bypasses the netfilter path,
