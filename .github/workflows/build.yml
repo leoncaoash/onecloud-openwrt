@@ -16,7 +16,7 @@ on:
       lan_ip:
         description: "Default LAN IP"
         required: false
-        default: "10.10.10.1"
+        default: "192.168.88.1"
       use_ccache:
         description: "Use ccache"
         required: false
@@ -31,7 +31,7 @@ env:
   REPO_URL: https://github.com/openwrt/openwrt
   REPO_BRANCH: openwrt-25.12
   REPO_SERIES: v25.12
-  LAN_IP: ${{ inputs.lan_ip || '10.10.10.1' }}
+  LAN_IP: ${{ inputs.lan_ip || '192.168.88.1' }}
   USE_CCACHE: ${{ github.event_name != 'workflow_dispatch' && 'true' || (inputs.use_ccache && 'true' || 'false') }}
   AMLIMG_VERSION: v0.3.1
   UBOOT_URL: https://github.com/hzyitc/u-boot-onecloud/releases/download/build-20221028-0940/eMMC.burn.img
@@ -199,7 +199,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: onecloud-openwrt-${{ env.RELEASE_TAG }}
+          name: onecloud-WAN88-${{ github.run_number }}-${{ env.RELEASE_TAG }}
           path: /tmp/fw
           if-no-files-found: error
 
@@ -218,7 +218,7 @@ jobs:
             | --- | --- |
             | LAN | `${{ env.LAN_IP }}` |
             | login | `root` / `password` |
-            | timezone | `Asia/Tokyo` |
+            | timezone | `Asia/Shanghai` |
 
             **First flash / recovery** — `*-emmc.burn.img.xz`, unpack and write with the Amlogic USB Burning Tool.
 

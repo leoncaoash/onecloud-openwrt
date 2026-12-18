@@ -1,0 +1,46 @@
+#!/bin/sh
+# Run once per fresh install. Match the physical radio by MAC, not USB port.
+[ ! -e /etc/onecloud-ap-configured ] || exit 0
+mkdir /tmp/onecloud-ap-lock 2>/dev/null || exit 0
+trap 'rmdir /tmp/onecloud-ap-lock' EXIT
+for phy in /sys/class/ieee80211/phy*; do
+    case "$(readlink -f "$phy/device/driver")" in
+        *8822bu*) ;;
+        *) continue ;;
+    esac
+    mac=$(cat "$phy/macaddress") || continue
+    [ "${#mac}" = 17 ] || continue
+    touch /etc/config/wireless
+    # Do not overwrite an existing active AP or user configuration.
+    if uci -q show wireless | grep -q '=wifi-device$'; then
+        [ "$(uci -q get wireless.radio0.disabled)" = 1 ] || exit 0
+        [ "$(uci -q get wireless.default_radio0.ssid)" = OpenWrt ] || exit 0
+        uci -q get wireless.radio1 >/dev/null && exit 0
+    fi
+    key=$(hexdump -n 10 -e '10/1 "%02x"' /dev/urandom)
+    [ "${#key}" = 20 ] || exit 1
+    umask 077
+    uci -q delete wireless.radio0
+    uci -q delete wireless.default_radio0
+    uci batch <<EOF || exit 1
+set wireless.radio0=wifi-device
+set wireless.radio0.type='mac80211'
+set wireless.radio0.macaddr='$mac'
+set wireless.radio0.country='CN'
+set wireless.radio0.band='2g'
+set wireless.radio0.channel='auto'
+set wireless.radio0.htmode='HT20'
+set wireless.radio0.disabled='0'
+set wireless.default_radio0=wifi-iface
+set wireless.default_radio0.device='radio0'
+set wireless.default_radio0.network='lan'
+set wireless.default_radio0.mode='ap'
+set wireless.default_radio0.ssid='OneCloud'
+set wireless.default_radio0.encryption='psk2'
+set wireless.default_radio0.key='$key'
+commit wireless
+EOF
+    touch /etc/onecloud-ap-configured
+    wifi reload
+    exit 0
+done

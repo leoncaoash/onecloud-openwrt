@@ -1,0 +1,3 @@
+if [ "$ACTION" = add ] && [ ! -e /etc/onecloud-ap-configured ]; then
+    (sleep 5; sh /usr/sbin/onecloud-ap-init) </dev/null >/dev/null 2>&1 &
+fi
