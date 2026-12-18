@@ -6,10 +6,10 @@
 uci -q set system.@system[0].zram_size_mb='512'
 uci -q set system.@system[0].zram_comp_algo='lz4'
 
-# Tokyo. Set here, not by sed on config_generate: OpenWrt 25.12 uses
+# Beijing. Set here, not by sed on config_generate: OpenWrt 25.12 uses
 # timezone='GMT0' / zonename='UTC', so a 'timezone=UTC' substitution misses.
-uci -q set system.@system[0].timezone='JST-9'
-uci -q set system.@system[0].zonename='Asia/Tokyo'
+uci -q set system.@system[0].timezone='CST-8'
+uci -q set system.@system[0].zonename='Asia/Shanghai'
 
 # Serve time to the LAN as well as sync from upstream.
 uci -q set system.ntp.enable_server='1'
@@ -31,21 +31,31 @@ uci set network.wan.proto='dhcp' || exit 1
 uci set network.wan.device='eth0' || exit 1
 uci commit network || exit 1
 
-# Install a per-build password hash before permitting SSH from home networks.
-sed -i 's|^root:[^:]*:|root:$6$hFsnpzadzjNbLQ8c$RYVUmd5VfX3t52NGesU0poa..kgiwmBsJG45LJboHVfNslP2wlqabPz4zvEOPdEX6dzOQUqtTMHnMvLHBxxOM1:|' /etc/shadow || exit 1
-grep -Fq 'root:$6$hFsnpzadzjNbLQ8c$RYVUmd5VfX3t52NGesU0poa..kgiwmBsJG45LJboHVfNslP2wlqabPz4zvEOPdEX6dzOQUqtTMHnMvLHBxxOM1:' /etc/shadow || exit 1
+# Retain the standard LAN bridge when the optional USB NIC is absent.
+. /lib/functions.sh
+mark_lan_bridge() {
+    local name
+    config_get name "$1" name
+    [ "$name" = br-lan ] || return 0
+    uci set "network.$1.bridge_empty=1"
+}
+config_load network
+config_foreach mark_lan_bridge device
+uci commit network
+
 uci batch <<'RULES' || exit 1
-set firewall.home_ssh=rule
-set firewall.home_ssh.name='Allow-Home-SSH'
-set firewall.home_ssh.src='wan'
-set firewall.home_ssh.family='ipv4'
-set firewall.home_ssh.proto='tcp'
-set firewall.home_ssh.dest_port='22'
-add_list firewall.home_ssh.src_ip='192.168.86.0/24'
-add_list firewall.home_ssh.src_ip='192.168.8.0/24'
-set firewall.home_ssh.target='ACCEPT'
+set firewall.home_mgmt=rule
+set firewall.home_mgmt.name='Allow-Home-Management'
+set firewall.home_mgmt.src='wan'
+set firewall.home_mgmt.family='ipv4'
+set firewall.home_mgmt.proto='tcp'
+set firewall.home_mgmt.dest_port='22 80 443'
+set firewall.home_mgmt.src_ip='192.168.0.0/16'
+set firewall.home_mgmt.target='ACCEPT'
 commit firewall
 RULES
+
+(sleep 15; sh /usr/sbin/onecloud-ap-init) </dev/null >/dev/null 2>&1 &
 
 # Flow offloading is deliberately left off. Software offload moves
 # established flows into a flowtable that bypasses the netfilter path,
