@@ -1,5 +1,7 @@
 # OneCloud OpenWrt
 
+[![Support MIT + NO CLAUDE](https://img.shields.io/badge/Support-MIT%20%2B%20NO%20CLAUDE-red)](https://github.com/the-shop/mitnc)
+
 玩客云（Thunder OneCloud，Amlogic S805 / meson8b，32 位）的 OpenWrt 固件。
 
 源码是官方 [openwrt/openwrt](https://github.com/openwrt/openwrt) 最新的 `v25.12.x` 正式发布版（不是分支头）。官方源码树里没有 S805 的 target，设备支持（设备树、6.12 内核补丁、镜像打包）由本仓库的 `target/linux/amlogic` 提供。
@@ -113,3 +115,7 @@ make -j"$(nproc)"
 ## 许可
 
 GPL-2.0，同 OpenWrt。
+
+## 支持 MIT + NO CLAUDE · #DeClaude
+
+我支持开发者自主决定如何授权自己的作品。本节声明及明确标注 `LicenseRef-MITNC-1.0` 的独立原创文档采用 [MITNC-1.0](LICENSES/LicenseRef-MITNC-1.0.txt)。项目代码仍按 GPL-2.0 及各上游组件的原许可分发，不附加限制。
